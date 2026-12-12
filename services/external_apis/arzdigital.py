@@ -2,6 +2,7 @@
 import asyncio
 import hashlib
 import json
+import time
 from datetime import datetime, timezone
 
 import aiohttp
@@ -122,7 +123,7 @@ def _fmt(value):
     except (TypeError, ValueError):
         return str(value)
 
-async def _build(menu_key):
+async def _build_uncached(menu_key):
     timeout = aiohttp.ClientTimeout(total=API_TIMEOUT_SECONDS, connect=8, sock_read=12)
     async with aiohttp.ClientSession(timeout=timeout, headers={"User-Agent": "MiveTalaeiBot/1.0"}) as session:
         if menu_key == "rates_gold":
@@ -168,6 +169,31 @@ async def _build(menu_key):
         "source_key": "provider:arzdigital:" + menu_key, "source_item_id": item_id,
         "source_type": "data_api", "source_date": stamp, "skip_ai": True,
     }]
+
+
+# کش کوتاه‌مدت نتیجه نهایی؛ تست اتصال و پست سریع از یک پاسخ مشترک استفاده می‌کنند.
+# این کار از درخواست‌های تکراری به‌خصوص روی endpoint قیمت‌ها جلوگیری می‌کند.
+_RESULT_CACHE_TTL_SECONDS = 60
+_RESULT_CACHE = {}
+_RESULT_LOCKS = {}
+
+
+async def _build(menu_key):
+    now = time.monotonic()
+    cached = _RESULT_CACHE.get(menu_key)
+    if cached and now - cached[0] < _RESULT_CACHE_TTL_SECONDS:
+        return [dict(item) for item in cached[1]]
+
+    lock = _RESULT_LOCKS.setdefault(menu_key, asyncio.Lock())
+    async with lock:
+        now = time.monotonic()
+        cached = _RESULT_CACHE.get(menu_key)
+        if cached and now - cached[0] < _RESULT_CACHE_TTL_SECONDS:
+            return [dict(item) for item in cached[1]]
+
+        items = await _build_uncached(menu_key)
+        _RESULT_CACHE[menu_key] = (time.monotonic(), [dict(item) for item in items])
+        return [dict(item) for item in items]
 
 async def fetch_content(menu_key):
     return await _build(menu_key)
