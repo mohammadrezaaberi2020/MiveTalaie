@@ -63,9 +63,15 @@ async def _preview(bot, chat_id, post):
         elif markup:
             await bot.send_message(chat_id=chat_id, text="عملیات این پست:", reply_markup=markup)
     else:
-        await bot.send_message(chat_id=chat_id, text=head + ("\n\n" + text if text else ""),
-            entities=[MessageEntity.de_json(x, bot) for x in json.loads(post.get("entities_json") or "[]")],
-            reply_markup=markup)
+        await bot.send_message(chat_id=chat_id, text=head)
+        if text:
+            await bot.send_message(
+                chat_id=chat_id, text=text,
+                entities=[MessageEntity.de_json(x, bot) for x in json.loads(post.get("entities_json") or "[]")],
+                reply_markup=markup, disable_web_page_preview=True,
+            )
+        elif markup:
+            await bot.send_message(chat_id=chat_id, text="عملیات این پست:", reply_markup=markup)
 
 
 async def handle_callback(update, context):
