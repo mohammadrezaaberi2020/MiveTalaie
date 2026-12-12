@@ -17,6 +17,8 @@ VALID_TIMES = {value for _, value in TIME_OPTIONS}
 def _active_menu_for_state(context, state):
     if state in ("filter_create", "filter_edit"):
         return context.user_data.get("current_filter")
+    if state == "template_edit":
+        return context.user_data.get("template_edit_menu_key")
     return context.user_data.get("current_menu")
 
 
@@ -78,6 +80,7 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await save_post_config(menu_key, template=text)
         await refresh_menu_job(context.application.job_queue, menu_key)
         context.user_data.pop("state", None)
+        context.user_data.pop("template_edit_menu_key", None)
         await _show_config_after_save(update.message, menu_key)
 
     elif state == "source_edit":
