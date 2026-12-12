@@ -10,7 +10,8 @@ from services.scheduler import publish_menu_once
 
 logger = logging.getLogger(__name__)
 PROVIDERS = {"eitaa":"ایتا","rubika":"روبیکا","bale":"بله"}
-VALID_MENU_KEYS = {key for _, key in MAIN_MENU_ITEMS}
+MENU_LABELS = {key: label for label, key in MAIN_MENU_ITEMS}
+VALID_MENU_KEYS = set(MENU_LABELS)
 
 
 async def _show(query, provider, menu_key, note=""):
@@ -20,7 +21,7 @@ async def _show(query, provider, menu_key, note=""):
     connection = "✅ اطلاعات اتصال تنظیم شده" if configured else "⚠️ اطلاعات اتصال در .env کامل نیست"
     text = (
         f"📡 <b>ارسال به {PROVIDERS[provider]}</b>\n"
-        f"بخش: <b>{menu_key}</b>\nوضعیت: <b>{status}</b>\nاتصال: {connection}\n\n"
+        f"بخش: <b>{MENU_LABELS[menu_key]}</b>\nوضعیت: <b>{status}</b>\nاتصال: {connection}\n\n"
         "تست سریع، خبر را با همان قالب آماده‌شده برای تلگرام پردازش می‌کند "
         "و فقط به همین پیام‌رسان می‌فرستد؛ پست تلگرام منتشر نمی‌شود."
     )
