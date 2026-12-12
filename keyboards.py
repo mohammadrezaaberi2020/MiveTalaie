@@ -6,7 +6,6 @@ def get_main_menu():
     buttons = [[InlineKeyboardButton(text, callback_data=f"menu_{key}")] for text, key in MAIN_MENU_ITEMS]
     buttons.extend([
         [InlineKeyboardButton("📅 مشاهده برنامه‌ریزی‌ها", callback_data="show_schedules")],
-        [InlineKeyboardButton("🔌 مدیریت APIها", callback_data="api_manage")],
         [InlineKeyboardButton("⚡ پست سریع", callback_data="quick_post_menu")],
         [InlineKeyboardButton(FILTER_MENU_ITEM[0], callback_data=FILTER_MENU_ITEM[1])],
     ])
@@ -38,7 +37,7 @@ def get_edit_submenu(menu_key=None):
         [InlineKeyboardButton("📷 ارسال عکس در پست", callback_data="edit_photo_mode")],
         [InlineKeyboardButton("🔗 منبع", callback_data="edit_source")],
         *([[InlineKeyboardButton("🔌 مدیریت API", callback_data="api_menu_manage")]]
-          if menu_key in {"rates_gold", "usd_price", "currency_rates", "gold_prices", "crypto_prices"} else []),
+          if menu_key in {"rates_gold", "crypto_prices"} else []),
         [InlineKeyboardButton("🔙 بازگشت به نمایش قالب", callback_data="back_to_post_view")],
     ])
 
