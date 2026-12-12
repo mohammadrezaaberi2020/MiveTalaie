@@ -1,4 +1,5 @@
 """کلاینت ArzDigital برای دریافت قیمت ارز، طلا، سکه و رمزارز."""
+import asyncio
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -75,7 +76,7 @@ async def _list_assets(session, asset_type):
     return rows
 
 async def _resolve_market_assets(session):
-    fiat, commodity = await __import__("asyncio").gather(
+    fiat, commodity = await asyncio.gather(
         _list_assets(session, "fiat"),
         _list_assets(session, "commodity"),
     )
@@ -145,7 +146,7 @@ async def _build(menu_key):
             continue
         label = labels.get(slug) or item.get("display_name") or item.get("name") or slug
         if menu_key == "rates_gold":
-            if slug == "gold-ounce":
+            if labels.get(slug) == "انس جهانی طلا":
                 value = f"{_fmt(item.get('price'))} دلار"
             else:
                 value = f"{_fmt(item.get('price_irt'))} تومان"
