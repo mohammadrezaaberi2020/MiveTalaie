@@ -102,6 +102,7 @@ MAIN_MENU_ITEMS = [
     ("👥 فعالان بازار", "market_actors"),
     ("📝 گزارش و مصاحبه", "report_interview"),
     ("⚡ اخبار فوری", "breaking_news"),
+    ("💰 نرخ ارز و طلا", "rates_gold"),
     ("🪙 رمزارزها", "crypto_prices"),
     ("📹 ویدئوهای اینستاگرام", "instagram_video"),
     ("🌤️ وضعیت آب‌وهوا", "weather_status"),
