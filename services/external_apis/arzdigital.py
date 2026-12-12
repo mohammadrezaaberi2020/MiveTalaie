@@ -96,11 +96,10 @@ async def _resolve_market_assets(session):
         if asset:
             resolved[target[0]] = asset
         else:
-            missing.append(target[1])
-    if missing:
-        raise RuntimeError("این دارایی‌ها در فهرست فعلی ArzDigital با شناسه قابل‌تطبیق پیدا نشدند: " + "، ".join(missing))
-    return resolved
-
+            missing.append(target[0])
+    if not resolved:
+        raise RuntimeError("هیچ‌یک از دارایی‌های موردنیاز در فهرست فعلی ArzDigital پیدا نشد.")
+    return resolved, missing
 async def _crypto_assets(session):
     payload = await _get(session, "/assets", {
         "type": "coin", "verified": "true", "deprecated": "false",
@@ -133,19 +132,60 @@ def _fmt(value):
 async def _build_uncached(menu_key):
     timeout = aiohttp.ClientTimeout(total=API_TIMEOUT_SECONDS, connect=8, sock_read=12)
     async with aiohttp.ClientSession(timeout=timeout, headers={"User-Agent": "MiveTalaeiBot/1.0"}) as session:
-        value = f"{_fmt(item.get('price_irt'))} تومان"
+        if menu_key == "rates_gold":
+            resolved, missing_keys = await _resolve_market_assets(session)
+            assets = [resolved[key] for key, *_ in TARGETS if key in resolved]
+            labels = {resolved[key]["slug"]: label for key, label, *_ in TARGETS if key in resolved}
+        elif menu_key == "crypto_prices":
+            assets = await _crypto_assets(session)
+            labels = {
+                item["slug"]: item.get("display_name") or item.get("name") or item.get("symbol") or item["slug"]
+                for item in assets
+            }
+            resolved = {}
+            missing_keys = []
+        else:
+            raise ValueError("منوی ArzDigital معتبر نیست.")
+
+        prices = await _prices(session, assets) if assets else {}
+
+    lines = []
+    template_values = {}
+    if menu_key == "rates_gold":
+        target_labels = {key: label for key, label, *_ in TARGETS}
+        for key, label, *_ in TARGETS:
+            if key not in resolved:
+                template_values[key] = "ناموجود"
+                lines.append(f"• {label}: دارایی در فهرست API پیدا نشد")
+
+    market_values = {}
+    for asset in assets:
+        slug = asset["slug"]
+        item = prices.get(slug)
+        label = labels.get(slug) or asset.get("display_name") or asset.get("name") or slug
+        if not isinstance(item, dict):
+            value = "ناموجود"
+        else:
+            value = f"{_fmt(item.get('price_irt'))} تومان"
+
         if menu_key == "rates_gold":
             target_key = next((key for key, *_ in TARGETS if resolved.get(key, {}).get("slug") == slug), None)
             if target_key:
-                template_values[target_key] = value
+                market_values[target_key] = value
         else:
             symbol = str(asset.get("symbol") or "").strip().lower()
             if symbol and symbol.isascii() and symbol.replace("_", "").isalnum():
                 template_values[symbol] = value
-        change = item.get("change_irt_24h")
-        if change is not None:
-            value += f" | تغییر ۲۴ساعته: {float(change):+.2f}٪"
-        lines.append(f"• {label}: {value}")
+            if isinstance(item, dict) and item.get("change_irt_24h") is not None:
+                value += f" | تغییر ۲۴ساعته: {float(item.get('change_irt_24h')):+.2f}٪"
+            lines.append(f"• {label}: {value}")
+
+    if menu_key == "rates_gold":
+        lines = []
+        for key, label, *_ in TARGETS:
+            value = market_values.get(key, "ناموجود")
+            template_values[key] = value
+            lines.append(f"• {label}: {value}")
 
     title = "آخرین نرخ ارز و طلا" if menu_key == "rates_gold" else "قیمت رمزارزها"
     body = title + "\n" + "\n".join(lines)
@@ -160,7 +200,6 @@ async def _build_uncached(menu_key):
         "source_type": "data_api", "source_date": stamp, "skip_ai": True,
         **template_values,
     }]
-
 
 # کش کوتاه‌مدت نتیجه نهایی؛ تست اتصال و پست سریع از یک پاسخ مشترک استفاده می‌کنند.
 # این کار از درخواست‌های تکراری به‌خصوص روی endpoint قیمت‌ها جلوگیری می‌کند.
