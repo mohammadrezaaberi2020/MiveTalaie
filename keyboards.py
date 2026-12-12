@@ -37,7 +37,7 @@ def get_edit_submenu(menu_key=None):
         [InlineKeyboardButton("📷 ارسال عکس در پست", callback_data="edit_photo_mode")],
         [InlineKeyboardButton("🔗 منبع", callback_data="edit_source")],
         *([[InlineKeyboardButton("🔌 مدیریت API", callback_data="api_menu_manage")]]
-          if menu_key in {"rates_gold", "crypto_prices"} else []),
+          if menu_key in {"rates_gold", "crypto_prices", "weather_status"} else []),
         [InlineKeyboardButton("🔙 بازگشت به نمایش قالب", callback_data="back_to_post_view")],
     ])
 
