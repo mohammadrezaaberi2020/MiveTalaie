@@ -197,7 +197,8 @@ async def handle_photo_mode(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 "کانال عمومی: @channel یا https://t.me/channel\n"
                 "چند کانال: telegram:@channel1,@channel2\n"
                 "API خبر: api:https://example.com/api/news\n"
-                "داده ساختاریافته: data:weather، data:market، data:usd، data:rates یا data:gold"
+                "داده ساختاریافته: data:weather، data:market، data:usd، data:rates یا data:gold",
+                reply_markup=get_setup_menu(),
             )
         return
 
