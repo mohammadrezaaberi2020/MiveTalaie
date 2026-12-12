@@ -48,12 +48,22 @@ async def _build():
         if value is not None:
             parts.append(f"{label}: {value}{suffix}")
     body = "\n".join(parts)
+    template_values = {
+        "city": city,
+        "weather_description": weather.get("description") or "نامشخص",
+        "temperature": main.get("temp") if main.get("temp") is not None else "ناموجود",
+        "feels_like": main.get("feels_like") if main.get("feels_like") is not None else "ناموجود",
+        "humidity": main.get("humidity") if main.get("humidity") is not None else "ناموجود",
+        "pressure": main.get("pressure") if main.get("pressure") is not None else "ناموجود",
+        "wind_speed": wind.get("speed") if wind.get("speed") is not None else "ناموجود",
+    }
     stamp = datetime.now(timezone.utc).isoformat(timespec="minutes")
     item_id = hashlib.sha256((city + "|" + stamp + "|" + body).encode()).hexdigest()
     return [{
         "title": f"آب‌وهوای فعلی {city}", "body": body, "image_url": "", "image_bytes": None,
         "source_key": "provider:openweather:weather", "source_item_id": item_id,
         "source_type": "data_api", "source_date": stamp, "skip_ai": True,
+        **template_values,
     }]
 
 async def fetch_content():
