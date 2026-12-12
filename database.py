@@ -63,6 +63,13 @@ async def init_db() -> None:
             last_error TEXT
         )""")
         await db.execute("CREATE INDEX IF NOT EXISTS idx_channel_posts_status_time ON channel_posts(status, scheduled_at)")
+        await db.execute("""CREATE TABLE IF NOT EXISTS messenger_menu_settings (
+            menu_key TEXT NOT NULL,
+            provider TEXT NOT NULL,
+            enabled INTEGER NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (menu_key, provider)
+        )""")
         await db.execute("""CREATE TABLE IF NOT EXISTS api_settings (
             api_key TEXT PRIMARY KEY, url TEXT NOT NULL DEFAULT '', secret TEXT NOT NULL DEFAULT '',
             key_param TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT '', updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -316,4 +323,49 @@ async def set_channel_post_status(post_id, status, error=None):
         await db.execute("""UPDATE channel_posts SET status=?, last_error=?,
             sent_at=CASE WHEN ?='sent' THEN CURRENT_TIMESTAMP ELSE sent_at END
             WHERE post_id=?""", (status, error, status, int(post_id)))
+        await db.commit()
+
+
+# ---------- فعال‌سازی انتشار در پیام‌رسان‌های ایرانی ----------
+
+VALID_MESSENGERS = {"eitaa", "rubika", "bale"}
+
+
+async def get_messenger_menu_settings(menu_key: str):
+    _validate_menu_key(menu_key)
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+            "SELECT provider, enabled FROM messenger_menu_settings WHERE menu_key=?",
+            (menu_key,),
+        ) as cur:
+            rows = await cur.fetchall()
+    return {row["provider"]: bool(row["enabled"]) for row in rows}
+
+
+async def is_messenger_enabled(menu_key: str, provider: str) -> bool:
+    _validate_menu_key(menu_key)
+    if provider not in VALID_MESSENGERS:
+        raise ValueError("پیام‌رسان انتخاب‌شده معتبر نیست.")
+    async with aiosqlite.connect(DB_PATH) as db:
+        async with db.execute(
+            "SELECT enabled FROM messenger_menu_settings WHERE menu_key=? AND provider=?",
+            (menu_key, provider),
+        ) as cur:
+            row = await cur.fetchone()
+    return bool(row and row[0])
+
+
+async def set_messenger_enabled(menu_key: str, provider: str, enabled: bool) -> None:
+    _validate_menu_key(menu_key)
+    if provider not in VALID_MESSENGERS or not isinstance(enabled, bool):
+        raise ValueError("تنظیم پیام‌رسان معتبر نیست.")
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            """INSERT INTO messenger_menu_settings(menu_key,provider,enabled,updated_at)
+               VALUES(?,?,?,CURRENT_TIMESTAMP)
+               ON CONFLICT(menu_key,provider) DO UPDATE SET
+                 enabled=excluded.enabled, updated_at=CURRENT_TIMESTAMP""",
+            (menu_key, provider, int(enabled)),
+        )
         await db.commit()
