@@ -21,6 +21,7 @@ from services.scheduler import reschedule_all, publish_menu_once
 from config import MAIN_MENU_ITEMS
 from services.telegram_reader import close_telegram_client
 from handlers import api_management
+from services.channel_post_scheduler import reschedule_channel_posts
 
 
 # ---------- Logging ----------
@@ -145,6 +146,12 @@ async def callback_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     elif data == "api_no_use":
         await api_management.choose_no_api(update, context)
+        return
+
+    # پست‌های مستقل کانال
+    if data.startswith("cp_"):
+        from handlers import channel_posts
+        await channel_posts.handle_callback(update, context)
         return
 
     # بازگشت‌ها
@@ -285,6 +292,7 @@ async def post_init(app: Application):
     """اقدامات پس از شروع ربات."""
     await init_db()
     await reschedule_all(app.job_queue)
+    await reschedule_channel_posts(app.job_queue)
 
     await send_startup_notifications(app)
 
