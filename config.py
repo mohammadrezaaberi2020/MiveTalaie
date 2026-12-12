@@ -68,6 +68,27 @@ COIN_EMAMI_VALUE_PATH = os.getenv("COIN_EMAMI_VALUE_PATH", "").strip()
 
 TIMEZONE = os.getenv("TIMEZONE", "Asia/Tehran").strip() or "Asia/Tehran"
 
+# اتصال سه پیام‌رسان ایرانی؛ مقصد هر سرویس یک کانال مستقل است.
+EITAA_BOT_TOKEN = os.getenv("EITAA_BOT_TOKEN", "").strip()
+EITAA_CHANNEL_ID = os.getenv("EITAA_CHANNEL_ID", "").strip()
+EITAA_API_BASE_URL = os.getenv("EITAA_API_BASE_URL", "https://eitaayar.ir/api").strip().rstrip("/")
+RUBIKA_BOT_TOKEN = os.getenv("RUBIKA_BOT_TOKEN", "").strip()
+RUBIKA_CHANNEL_ID = os.getenv("RUBIKA_CHANNEL_ID", "").strip()
+RUBIKA_API_BASE_URL = os.getenv("RUBIKA_API_BASE_URL", "https://botapi.rubika.ir/v3").strip().rstrip("/")
+BALE_BOT_TOKEN = os.getenv("BALE_BOT_TOKEN", "").strip()
+BALE_CHANNEL_ID = os.getenv("BALE_CHANNEL_ID", "").strip()
+BALE_API_BASE_URL = os.getenv("BALE_API_BASE_URL", "https://tapi.bale.ai/bot").strip().rstrip("/")
+
+MESSENGER_CONFIG = {
+    "eitaa": {"title": "ایتا", "token": EITAA_BOT_TOKEN, "chat_id": EITAA_CHANNEL_ID},
+    "rubika": {"title": "روبیکا", "token": RUBIKA_BOT_TOKEN, "chat_id": RUBIKA_CHANNEL_ID},
+    "bale": {"title": "بله", "token": BALE_BOT_TOKEN, "chat_id": BALE_CHANNEL_ID},
+}
+
+def is_messenger_configured(provider: str) -> bool:
+    item = MESSENGER_CONFIG.get(provider)
+    return bool(item and item.get("token") and item.get("chat_id"))
+
 
 def validate_config() -> None:
     """پیش از روشن‌شدن برنامه، تنظیمات امنیتی ضروری را بررسی می‌کند."""
