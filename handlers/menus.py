@@ -19,21 +19,21 @@ def template_help(menu_key: str) -> str:
     """راهنمای متغیرهای قابل استفاده در قالب هر منوی API."""
     guides = {
         "rates_gold": (
-            "متغیرهای نرخ ارز و طلا:\\n"
-            "{eur} {usd} {usdt} {gbp} {aed} {cny} {try_} {kwd}\\n"
-            "{gold18} {emami} {full_bahar} {half_coin} {quarter_coin} {gram_coin}\\n"
+            "متغیرهای نرخ ارز و طلا:\n"
+            "{eur} {usd} {usdt} {gbp} {aed} {cny} {try_} {kwd}\n"
+            "{gold18} {emami} {full_bahar} {half_coin} {quarter_coin} {gram_coin}\n"
             "همه قیمت‌ها به تومان هستند؛ {rates_updated_at} زمان دریافت داده است."
         ),
         "crypto_prices": (
-            "متغیرهای رمزارز:\\n"
-            "{crypto_list} فهرست کامل رمزارزهای دریافت‌شده را نمایش می‌دهد.\\n"
-            "برای هر رمزارز، متغیر نماد آن نیز قابل استفاده است؛ مثل {btc} و {eth}.\\n"
+            "متغیرهای رمزارز:\n"
+            "{crypto_list} فهرست کامل رمزارزهای دریافت‌شده را نمایش می‌دهد.\n"
+            "برای هر رمزارز، متغیر نماد آن نیز قابل استفاده است؛ مثل {btc} و {eth}.\n"
             "قیمت‌ها فقط به تومان نمایش داده می‌شوند."
         ),
         "weather_status": (
-            "متغیرهای آب‌وهوا:\\n"
-            "{city} {weather_description} {temperature} {feels_like}\\n"
-            "{humidity} {pressure} {wind_speed}\\n"
+            "متغیرهای آب‌وهوا:\n"
+            "{city} {weather_description} {temperature} {feels_like}\n"
+            "{humidity} {pressure} {wind_speed}\n"
             "دما بر حسب سانتی‌گراد، فشار بر حسب hPa و سرعت باد بر حسب متر بر ثانیه است."
         ),
     }
