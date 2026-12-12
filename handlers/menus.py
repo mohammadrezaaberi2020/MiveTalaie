@@ -67,7 +67,7 @@ async def open_menu_item(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data.pop("template_edit_menu_key", None)
     config = await get_post_config(menu_key)
 
-    if config and config.get("template"):
+    if config:
         await show_config_view(query, config, menu_key)
         return
 
