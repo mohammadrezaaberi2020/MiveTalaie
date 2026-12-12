@@ -32,8 +32,11 @@ async def start_edit_template(update: Update, context: ContextTypes.DEFAULT_TYPE
         await query.answer("ابتدا یک بخش خبری انتخاب کنید.", show_alert=True)
         return
     await query.answer()
+    context.user_data["template_edit_menu_key"] = context.user_data["current_menu"]
     context.user_data["state"] = "template_edit"
-    await query.edit_message_text("📝 متن قالب جدید را ارسال کنید:")
+    await query.edit_message_text(
+        f"📝 قالب جدید برای «{context.user_data['current_menu']}» را ارسال کنید:"
+    )
 
 
 async def start_edit_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
