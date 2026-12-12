@@ -1,12 +1,14 @@
 """جریان ویرایش تنظیمات یک منوی خبری."""
 
+import html
+
 from telegram import Update
 from telegram.ext import ContextTypes
 from config import MAIN_MENU_ITEMS
 from keyboards import get_edit_submenu, get_time_selector, get_selection_mode_selector, get_photo_mode_selector
 from database import get_post_config
 from security import is_authenticated
-from handlers.menus import show_config_view, menu_display_name
+from handlers.menus import show_config_view, menu_display_name, template_help
 
 VALID_MENU_KEYS = {key for _, key in MAIN_MENU_ITEMS}
 
@@ -38,7 +40,7 @@ async def start_edit_template(update: Update, context: ContextTypes.DEFAULT_TYPE
     help_text = template_help(menu_key)
     await query.edit_message_text(
         f"📝 قالب جدید برای «{menu_display_name(menu_key)}» را ارسال کنید:"
-        + (f"\\n\\n<b>راهنمای متغیرها</b>\\n{html.escape(help_text)}" if help_text else ""),
+        + (f"\n\n<b>راهنمای متغیرها</b>\n{html.escape(help_text)}" if help_text else ""),
         parse_mode="HTML",
     )
 
