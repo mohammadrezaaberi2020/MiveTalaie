@@ -40,13 +40,6 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     if not update.message or not update.message.text:
         return
-    from handlers.api_management import save_message, profile_text
-    if context.user_data.get("api_profile_state"):
-        await profile_text(update, context)
-        return
-    if context.user_data.get("api_editing"):
-        await save_message(update, context)
-        return
     state = context.user_data.get("state")
     if not state:
         return
