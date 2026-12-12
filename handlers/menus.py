@@ -45,7 +45,7 @@ async def show_config_view(target, config: dict, menu_key: str):
 async def back_to_main(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-    for key in ("state", "current_menu", "current_filter", "pending_config", "api_menu_target", "api_profile_state"):
+    for key in ("state", "current_menu", "current_filter", "pending_config", "api_menu_target", "api_profile_state", "template_edit_menu_key"):
         context.user_data.pop(key, None)
     context.user_data["current_view"] = "main"
     await query.edit_message_text("👋 منوی اصلی را انتخاب کنید:", reply_markup=get_main_menu())
@@ -64,6 +64,7 @@ async def open_menu_item(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data.pop("current_filter", None)
     context.user_data.pop("pending_config", None)
     context.user_data.pop("state", None)
+    context.user_data.pop("template_edit_menu_key", None)
     config = await get_post_config(menu_key)
 
     if config and config.get("template"):
