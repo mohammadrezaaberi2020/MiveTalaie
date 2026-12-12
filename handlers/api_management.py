@@ -159,7 +159,13 @@ async def add_profile(update, context):
         await q.answer("ابتدا دسته را انتخاب کن.", show_alert=True)
         return
     context.user_data["api_profile_state"] = "name"
-    await q.answer()
+    # پاسخ به callback فقط برای بستن حالت انتظار تلگرام است؛ timeout آن
+    # نباید مانع ادامه جریان ساخت پروفایل شود.
+    from telegram.error import TimedOut
+    try:
+        await q.answer()
+    except TimedOut:
+        pass
     await q.edit_message_text("نام نمایشی API را ارسال کن:")
 
 async def select_profile(update, context, profile_id):
