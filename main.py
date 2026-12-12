@@ -141,7 +141,7 @@ async def callback_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     elif data == "api_menu_manage":
         target=context.user_data.get("current_menu")
-        if target in {"rates_gold","crypto_prices"}:
+        if target in {"rates_gold","crypto_prices","weather_status"}:
             await api_management.open_for_menu(update,context,target)
         else:
             await api_management.open_menu(update,context)
