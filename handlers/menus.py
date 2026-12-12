@@ -14,21 +14,55 @@ def menu_display_name(key: str) -> str:
     return next((label for label, item_key in MAIN_MENU_ITEMS if item_key == key), key)
 
 
+def has_any_saved_setting(config: dict | None) -> bool:
+    """ردیف خالیِ باقی‌مانده از نسخه‌های قبلی، تنظیم واقعی محسوب نمی‌شود."""
+    if not config:
+        return False
+    meaningful = (
+        "template", "schedule_time", "source", "photo_file_id",
+        "api_profile_id", "filter_prompt",
+    )
+    if any(config.get(field) not in (None, "") for field in meaningful):
+        return True
+    if config.get("photo_enabled") in (0, False):
+        return True
+    if config.get("selection_mode") not in (None, "", "latest"):
+        return True
+    return False
+
+
 def format_config_view(config: dict, menu_key: str) -> str:
     name = html.escape(menu_display_name(menu_key))
-    template = html.escape(config.get("template") or "—")
-    schedule = html.escape(config.get("schedule_time") or "—")
-    source = html.escape(config.get("source") or "—")
-    photo_enabled = bool(config.get("photo_enabled", 1))
-    photo = ("✅ فعال" if config.get("photo_file_id") else "⚠️ فعال، اما تصویر تنظیم نشده") if photo_enabled else "🚫 غیرفعال — پست بدون عکس"
-    selection_mode = "محبوب‌ترین خبر" if config.get("selection_mode") == "popular" else "جدیدترین خبر"
+    template_value = config.get("template")
+    template = html.escape(template_value) if template_value else "➖ تنظیم نشده"
+    schedule_value = config.get("schedule_time")
+    schedule = html.escape(schedule_value) if schedule_value else "➖ تنظیم نشده"
+    source_value = config.get("source")
+    source = html.escape(source_value) if source_value else "➖ تنظیم نشده"
+    selection_mode = (
+        "محبوب‌ترین خبر" if config.get("selection_mode") == "popular"
+        else "جدیدترین خبر (پیش‌فرض)" if config.get("selection_mode") == "latest"
+        else "➖ تنظیم نشده"
+    )
+    if config.get("photo_enabled") in (0, False):
+        photo = "🚫 غیرفعال — پست بدون عکس"
+    elif config.get("photo_file_id"):
+        photo = "✅ فعال و تصویر ثبت شده"
+    elif config.get("photo_enabled") in (1, True):
+        photo = "⚠️ فعال، اما تصویر تنظیم نشده"
+    else:
+        photo = "➖ تنظیم نشده"
+    api_id = config.get("api_profile_id")
+    api_status = f"✅ پروفایل شماره {html.escape(str(api_id))}" if api_id else "➖ انتخاب نشده"
+    configured = sum(bool(config.get(k)) for k in ("template", "schedule_time", "source"))
     return (
-        f"📌 <b>{name}</b>\n\n"
+        f"📌 <b>{name}</b>\n"
+        f"وضعیت تنظیمات: <b>{configured} از ۳ مورد اصلی ثبت شده</b>\n\n"
         f"📝 <b>قالب:</b>\n<pre>{template[:2500]}</pre>\n"
         f"⏰ <b>زمان‌بندی:</b> {schedule}\n"
         f"🎯 <b>روش انتخاب:</b> {selection_mode}\n"
         f"🔗 <b>منبع:</b> {source[:1500]}\n"
-        f"🔌 <b>منبع داده:</b> {'API شماره ' + html.escape(str(config.get('api_profile_id'))) if config.get('api_profile_id') else 'بدون API — استفاده از منبع ثبت‌شده'}\n"
+        f"🔌 <b>پروفایل API:</b> {api_status}\n"
         f"🖼️ <b>ارسال عکس:</b> {photo}"
     )
 
@@ -67,10 +101,11 @@ async def open_menu_item(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data.pop("template_edit_menu_key", None)
     config = await get_post_config(menu_key)
 
-    if config:
+    if has_any_saved_setting(config):
         await show_config_view(query, config, menu_key)
         return
 
+    # ردیف خالیِ قدیمی نباید کاربر را از ویزارد مرحله‌به‌مرحله عبور دهد.
     context.user_data["state"] = "template_create"
     context.user_data["pending_config"] = {}
     name = html.escape(menu_display_name(menu_key))
@@ -98,7 +133,7 @@ async def back_to_post_view(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await query.edit_message_text("ابتدا یک بخش خبری را از منوی اصلی انتخاب کنید.", reply_markup=get_main_menu())
         return
     config = await get_post_config(menu_key)
-    if config:
+    if has_any_saved_setting(config):
         await show_config_view(query, config, menu_key)
     else:
         await query.edit_message_text("هنوز تنظیماتی برای این بخش ثبت نشده است.", reply_markup=get_main_menu())
