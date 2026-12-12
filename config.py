@@ -37,9 +37,10 @@ SOURCE_MAX_AGE_HOURS = int(os.getenv("SOURCE_MAX_AGE_HOURS", "72"))
 
 # APIهای داده ساختاریافته؛ آدرس و کلید هر سرویس جداگانه قابل تنظیم است.
 WEATHER_API_URL = os.getenv("WEATHER_API_URL", "").strip()
-WEATHER_API_KEY = os.getenv("WEATHER_API_KEY", "").strip()
+WEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY", "").strip() or os.getenv("WEATHER_API_KEY", "").strip()
 WEATHER_API_KEY_PARAM = os.getenv("WEATHER_API_KEY_PARAM", "appid").strip() or "appid"
-WEATHER_LOCATION = os.getenv("WEATHER_LOCATION", "Tehran").strip() or "Tehran"
+WEATHER_LOCATION = os.getenv("WEATHER_LOCATION", "TEHRAN").strip() or "TEHRAN"
+ARZDIGITAL_API_KEY = os.getenv("ARZDIGITAL_API_KEY", "").strip()
 RATES_API_URL = os.getenv("RATES_API_URL", "").strip()
 RATES_API_KEY = os.getenv("RATES_API_KEY", "").strip()
 RATES_API_KEY_PARAM = os.getenv("RATES_API_KEY_PARAM", "api_key").strip() or "api_key"

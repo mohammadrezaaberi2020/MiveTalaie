@@ -126,43 +126,25 @@ async def callback_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     data = query.data or ""
 
-    # مدیریت APIهای داده
+    # مدیریت سرویس‌های API از پیش تعریف‌شده
     if data == "api_manage":
         await api_management.open_menu(update, context)
         return
-    elif data.startswith("api_view_"):
-        await api_management.view(update, context, data.removeprefix("api_view_"))
-        return
-    elif data.startswith("api_edit_"):
-        await api_management.edit(update, context, data.removeprefix("api_edit_"))
-        return
-    elif data.startswith("api_test_"):
-        await api_management.test(update, context, data.removeprefix("api_test_"))
-        return
     elif data == "api_menu_manage":
-        target=context.user_data.get("current_menu")
-        if target in {"rates_gold","crypto_prices","weather_status"}:
-            await api_management.open_for_menu(update,context,target)
+        target = context.user_data.get("current_menu")
+        if target in {"rates_gold", "crypto_prices", "weather_status"}:
+            await api_management.open_for_menu(update, context, target)
         else:
-            await api_management.open_menu(update,context)
+            await api_management.open_menu(update, context)
         return
-    elif data.startswith("apicat_"):
-        await api_management.category(update,context,data.removeprefix("apicat_"))
+    elif data.startswith("api_provider_test_"):
+        await api_management.test_provider_callback(update, context, data.removeprefix("api_provider_test_"))
         return
-    elif data == "api_profile_add":
-        await api_management.add_profile(update,context)
-        return
-    elif data.startswith("apiselect_"):
-        await api_management.select_profile(update,context,data.removeprefix("apiselect_"))
-        return
-    elif data.startswith("apitestprofile_"):
-        await api_management.test_profile(update,context,data.removeprefix("apitestprofile_"))
-        return
-    elif data.startswith("apieditprofile_"):
-        await api_management.edit_profile(update,context,data.removeprefix("apieditprofile_"))
+    elif data.startswith("api_provider_select_"):
+        await api_management.select_provider(update, context, data.removeprefix("api_provider_select_"))
         return
     elif data == "api_no_use":
-        await api_management.choose_no_api(update,context)
+        await api_management.choose_no_api(update, context)
         return
 
     # بازگشت‌ها

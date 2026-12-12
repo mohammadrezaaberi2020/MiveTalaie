@@ -53,7 +53,8 @@ def format_config_view(config: dict, menu_key: str) -> str:
     else:
         photo = "➖ تنظیم نشده"
     api_id = config.get("api_profile_id")
-    api_status = f"✅ پروفایل شماره {html.escape(str(api_id))}" if api_id else "➖ انتخاب نشده"
+    api_labels = {"provider:arzdigital": "ارزدیجیتال", "provider:openweather": "OpenWeather"}
+    api_status = (f"✅ {api_labels.get(str(api_id), 'پروفایل شماره ' + str(api_id))}" if api_id else "➖ انتخاب نشده")
     configured = sum(bool(config.get(k)) for k in ("template", "schedule_time", "source"))
     return (
         f"📌 <b>{name}</b>\n"

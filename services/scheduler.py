@@ -18,6 +18,7 @@ from services.scraper import fetch_source_contents
 from services.ai_processor import process_news_with_ai, select_best_news_with_ai, render_template
 from services.image_processor import add_watermark
 from services.data_api import fetch_profile_content
+from services.external_apis import fetch_provider_content
 
 logger = logging.getLogger(__name__)
 VALID_MENU_KEYS = {key for _, key in MAIN_MENU_ITEMS}
@@ -116,9 +117,14 @@ async def publish_menu_once(menu_key: str, bot: Bot) -> tuple[bool, str]:
 
     filter_prompt = str(config.get("filter_prompt") or "").strip()
     try:
-        items = (await fetch_profile_content(config["api_profile_id"])
-                 if config.get("api_profile_id")
-                 else await fetch_source_contents(config["source"], limit=50))
+        api_selection = str(config.get("api_profile_id") or "")
+        if api_selection.startswith("provider:"):
+            provider_id = api_selection.split(":", 1)[1]
+            items = await fetch_provider_content(provider_id, menu_key)
+        elif api_selection:
+            items = await fetch_profile_content(api_selection)
+        else:
+            items = await fetch_source_contents(config["source"], limit=50)
     except Exception as exc:
         logger.exception("دریافت منبع %s برای بخش %s ناموفق بود.", config.get("source"), menu_key)
         return False, f"دریافت اطلاعات از منبع ناموفق بود: {type(exc).__name__}: {str(exc)[:300]}"
