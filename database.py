@@ -50,6 +50,19 @@ async def init_db() -> None:
             unit TEXT NOT NULL DEFAULT '', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )""")
+        await db.execute("""CREATE TABLE IF NOT EXISTS channel_posts (
+            post_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            text TEXT NOT NULL DEFAULT '',
+            entities_json TEXT NOT NULL DEFAULT '[]',
+            photo_file_id TEXT,
+            scheduled_at TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            created_by INTEGER,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            sent_at TEXT,
+            last_error TEXT
+        )""")
+        await db.execute("CREATE INDEX IF NOT EXISTS idx_channel_posts_status_time ON channel_posts(status, scheduled_at)")
         await db.execute("""CREATE TABLE IF NOT EXISTS api_settings (
             api_key TEXT PRIMARY KEY, url TEXT NOT NULL DEFAULT '', secret TEXT NOT NULL DEFAULT '',
             key_param TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT '', updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -246,3 +259,61 @@ async def save_api_profile(profile_id=None, **data):
             profile_id=cur.lastrowid
         await db.commit()
     return int(profile_id)
+
+
+# Independent scheduled channel posts
+async def create_channel_post(text, entities_json, photo_file_id, scheduled_at, created_by):
+    async with aiosqlite.connect(DB_PATH) as db:
+        cur = await db.execute(
+            "INSERT INTO channel_posts(text,entities_json,photo_file_id,scheduled_at,status,created_by) VALUES(?,?,?,?, 'pending',?)",
+            (text or "", entities_json or "[]", photo_file_id, scheduled_at, created_by),
+        )
+        await db.commit()
+        return int(cur.lastrowid)
+
+
+async def get_channel_post(post_id):
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute("SELECT * FROM channel_posts WHERE post_id=?", (int(post_id),)) as cur:
+            row = await cur.fetchone()
+            return dict(row) if row else None
+
+
+async def list_channel_posts():
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute("""SELECT * FROM channel_posts
+            ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'failed' THEN 1 ELSE 2 END,
+            scheduled_at ASC, post_id DESC""") as cur:
+            return [dict(row) for row in await cur.fetchall()]
+
+
+async def update_channel_post(post_id, **fields):
+    allowed = {"text", "entities_json", "photo_file_id", "scheduled_at"}
+    if not fields or set(fields) - allowed:
+        raise ValueError("فیلدهای ویرایش پست معتبر نیستند.")
+    assignments = ", ".join(f"{key}=?" for key in fields)
+    values = list(fields.values()) + [int(post_id)]
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            f"UPDATE channel_posts SET {assignments}, status='pending', last_error=NULL WHERE post_id=? AND status='pending'",
+            values,
+        )
+        await db.commit()
+
+
+async def delete_channel_post(post_id):
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute("DELETE FROM channel_posts WHERE post_id=?", (int(post_id),))
+        await db.commit()
+
+
+async def set_channel_post_status(post_id, status, error=None):
+    if status not in {"pending", "sent", "failed"}:
+        raise ValueError("وضعیت پست معتبر نیست.")
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute("""UPDATE channel_posts SET status=?, last_error=?,
+            sent_at=CASE WHEN ?='sent' THEN CURRENT_TIMESTAMP ELSE sent_at END
+            WHERE post_id=?""", (status, error, status, int(post_id)))
+        await db.commit()
