@@ -93,7 +93,7 @@ def validate_config() -> None:
         )
 
 
-# ================= منوهای اصلی (۹ منوی اول) =================
+# ================= منوهای اصلی =================
 MAIN_MENU_ITEMS = [
     ("📰 اخبار و رویدادها", "news_events"),
     ("📊 اخبار بازار", "market_news"),
@@ -102,11 +102,7 @@ MAIN_MENU_ITEMS = [
     ("👥 فعالان بازار", "market_actors"),
     ("📝 گزارش و مصاحبه", "report_interview"),
     ("⚡ اخبار فوری", "breaking_news"),
-    ("💰 نرخ ارز و طلا", "rates_gold"),
-    ("💵 قیمت دلار", "usd_price"),
-    ("💱 نرخ ارز", "currency_rates"),
     ("🪙 رمزارزها", "crypto_prices"),
-    ("🪙 طلا و سکه", "gold_prices"),
     ("📹 ویدئوهای اینستاگرام", "instagram_video"),
     ("🌤️ وضعیت آب‌وهوا", "weather_status"),
 ]
