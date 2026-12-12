@@ -13,6 +13,7 @@ from PIL import Image
 from telegram.ext import ContextTypes
 
 from config import CHANNEL_ID, CHANNEL_WATERMARK, TIMEZONE, MAIN_MENU_ITEMS
+from services.messenger_publishers import send_messenger_post
 from database import get_all_configs, get_post_config, mark_source_item_processed
 from services.scraper import fetch_source_contents
 from services.ai_processor import process_news_with_ai, select_best_news_with_ai, render_template
@@ -101,7 +102,7 @@ async def _get_post_image(bot: Bot, config: dict, content: dict) -> bytes:
     return add_watermark(fallback, CHANNEL_WATERMARK) if CHANNEL_WATERMARK else fallback
 
 
-async def publish_menu_once(menu_key: str, bot: Bot) -> tuple[bool, str]:
+async def publish_menu_once(menu_key: str, bot: Bot, target_provider: str | None = None) -> tuple[bool, str]:
     """انتخاب اقتصادی یک خبر و انتشار آن؛ فیلتر فعال با ارزیابی گروهی اجرا می‌شود."""
     if menu_key not in VALID_MENU_KEYS:
         return False, "شناسه بخش خبری معتبر نیست."
@@ -112,7 +113,7 @@ async def publish_menu_once(menu_key: str, bot: Bot) -> tuple[bool, str]:
     photo_enabled = bool(config.get("photo_enabled", 1))
     if photo_enabled and not config.get("photo_file_id"):
         return False, "ارسال عکس فعال است اما تصویر ثابت این بخش تنظیم نشده؛ تصویر را ثبت یا ارسال عکس را غیرفعال کن."
-    if not CHANNEL_ID:
+    if target_provider is None and not CHANNEL_ID:
         return False, "CHANNEL_ID در فایل تنظیمات سرور تعیین نشده است."
 
     filter_prompt = str(config.get("filter_prompt") or "").strip()
@@ -195,8 +196,10 @@ async def publish_menu_once(menu_key: str, bot: Bot) -> tuple[bool, str]:
         return False, f"متن نهایی {len(caption)} نویسه است؛ حداکثر پیام تلگرام ۴۰۹۶ نویسه است."
 
     try:
-        if photo_enabled:
-            image = await _get_post_image(bot, config, content)
+        image = await _get_post_image(bot, config, content) if photo_enabled else None
+        if target_provider:
+            await send_messenger_post(target_provider, caption, image)
+        elif image:
             photo = io.BytesIO(image)
             photo.name = "news.jpg"
             if len(caption) <= 1024:
@@ -211,9 +214,12 @@ async def publish_menu_once(menu_key: str, bot: Bot) -> tuple[bool, str]:
             )
         source_key = content.get("source_key")
         source_item_id = content.get("source_item_id")
-        if source_key and source_item_id:
+        # تست پیام‌رسان نباید خبر را برای انتشار اصلی تلگرام مصرف‌شده علامت بزند.
+        if target_provider is None and source_key and source_item_id:
             await mark_source_item_processed(source_key, source_item_id)
-        logger.info("خبر %s از %s در بخش %s منتشر شد.", source_item_id, source_key, menu_key)
+        logger.info("خبر %s از %s در بخش %s برای مقصد %s ارسال شد.", source_item_id, source_key, menu_key, target_provider or "telegram")
+        if target_provider:
+            return True, f"ارسال آزمایشی به {target_provider} موفق بود. شناسه خبر: {source_item_id}"
         return True, f"انتشار موفق بود. شناسه خبر: {source_item_id}"
     except Exception as exc:
         logger.exception("ارسال خبر در بخش %s ناموفق بود.", menu_key)
