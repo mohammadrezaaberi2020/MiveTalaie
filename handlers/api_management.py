@@ -11,8 +11,8 @@ from services.data_api import API_DEFAULTS, test_api
 
 NAMES = {"weather": "آب‌وهوا", "rates": "مجموعه نرخ‌ها", "usd": "دلار", "gold": "طلا و سکه"}
 CATEGORY_LABELS = {
-    "rates_gold": "ارز و طلا", "usd_price": "دلار", "currency_rates": "نرخ ارز",
-    "gold_prices": "طلا و سکه", "crypto_prices": "رمزارزها",
+    "rates_gold": "ارز و طلا",
+    "crypto_prices": "رمزارزها",
 }
 
 def _mask(value):
@@ -40,11 +40,11 @@ async def open_menu(update, context):
     q = update.callback_query
     rows = [[InlineKeyboardButton("📂 " + label, callback_data="apicat_" + category)]
             for category, label in CATEGORY_LABELS.items()]
-    rows.extend(_kb().inline_keyboard)
+    rows.append([InlineKeyboardButton("🔙 منوی اصلی", callback_data="back_to_main")])
     await q.answer()
     await q.edit_message_text(
         "🔌 <b>مدیریت APIها</b>\n\n"
-        "APIهای آب‌وهوا و تنظیمات قدیمی در پایین هستند. برای ارز، طلا و رمزارز از دسته‌های بالا پروفایل مستقل بساز.",
+        "برای منوی ارز و طلا یا رمزارزها، پروفایل API مربوط را انتخاب یا ثبت کن.",
         reply_markup=InlineKeyboardMarkup(rows), parse_mode="HTML")
 
 async def view(update, context, name):
