@@ -100,6 +100,8 @@ async def _resolve_market_assets(session):
     if not resolved:
         raise RuntimeError("هیچ‌یک از دارایی‌های موردنیاز در فهرست فعلی ArzDigital پیدا نشد.")
     return resolved, missing
+
+
 async def _crypto_assets(session):
     payload = await _get(session, "/assets", {
         "type": "coin", "verified": "true", "deprecated": "false",
@@ -152,7 +154,6 @@ async def _build_uncached(menu_key):
     lines = []
     template_values = {}
     if menu_key == "rates_gold":
-        target_labels = {key: label for key, label, *_ in TARGETS}
         for key, label, *_ in TARGETS:
             if key not in resolved:
                 template_values[key] = "ناموجود"
@@ -166,7 +167,8 @@ async def _build_uncached(menu_key):
         if not isinstance(item, dict):
             value = "ناموجود"
         else:
-            value = f"{_fmt(item.get('price_irt'))} تومان"
+            price_irt = item.get("price_irt")
+            value = f"{_fmt(price_irt)} تومان" if price_irt is not None else "ناموجود"
 
         if menu_key == "rates_gold":
             target_key = next((key for key, *_ in TARGETS if resolved.get(key, {}).get("slug") == slug), None)
