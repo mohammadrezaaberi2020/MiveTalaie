@@ -127,6 +127,12 @@ async def callback_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     data = query.data or ""
 
+    # مدیریت انتشار در پیام‌رسان‌های ایرانی
+    if data.startswith("ms:"):
+        from handlers import messenger_settings
+        await messenger_settings.handle_callback(update, context)
+        return
+
     # مدیریت سرویس‌های API از پیش تعریف‌شده
     if data == "api_manage":
         await api_management.open_menu(update, context)
