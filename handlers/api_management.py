@@ -13,6 +13,7 @@ NAMES = {"weather": "آب‌وهوا", "rates": "مجموعه نرخ‌ها", "u
 CATEGORY_LABELS = {
     "rates_gold": "ارز و طلا",
     "crypto_prices": "رمزارزها",
+    "weather_status": "وضعیت آب‌وهوا",
 }
 
 def _mask(value):
@@ -44,7 +45,7 @@ async def open_menu(update, context):
     await q.answer()
     await q.edit_message_text(
         "🔌 <b>مدیریت APIها</b>\n\n"
-        "برای منوی ارز و طلا یا رمزارزها، پروفایل API مربوط را انتخاب یا ثبت کن.",
+        "برای منوی نرخ ارز و طلا، رمزارزها یا وضعیت آب‌وهوا، پروفایل API مربوط را انتخاب یا ثبت کن.",
         reply_markup=InlineKeyboardMarkup(rows), parse_mode="HTML")
 
 async def view(update, context, name):
