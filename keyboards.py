@@ -39,7 +39,7 @@ def get_messenger_settings_menu(provider, menu_key, enabled):
     return InlineKeyboardMarkup([
         [InlineKeyboardButton(toggle_text, callback_data=f"ms:toggle:{provider}:{menu_key}")],
         [InlineKeyboardButton("⚡ تست سریع", callback_data=f"ms:test:{provider}:{menu_key}")],
-        [InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data=f"ms:back:{menu_key}")],
+        [InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data=f"ms:back:{provider}:{menu_key}")],
     ])
 
 
