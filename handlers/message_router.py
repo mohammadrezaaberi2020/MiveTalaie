@@ -5,7 +5,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 from config import MAIN_MENU_ITEMS, TIME_OPTIONS
 from database import save_post_config, get_post_config
-from keyboards import get_post_view_menu, get_time_selector, get_filter_view_menu, get_photo_mode_selector
+from keyboards import get_post_view_menu, get_time_selector, get_filter_view_menu, get_photo_mode_selector, get_setup_menu
 from security import is_authorized_user, is_authenticated
 from handlers.menus import menu_display_name, format_config_view
 from services.scheduler import refresh_menu_job
@@ -67,7 +67,7 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if state == "template_create":
         context.user_data.setdefault("pending_config", {})["template"] = text
         context.user_data["state"] = "schedule_create"
-        await update.message.reply_text("⏰ زمان انتشار را از گزینه‌های زیر انتخاب کنید:", reply_markup=get_time_selector())
+        await update.message.reply_text("⏰ زمان انتشار را از گزینه‌های زیر انتخاب کنید:", reply_markup=get_time_selector(creating=True))
 
     elif state == "source_create":
         await save_post_config(menu_key, source=text)
@@ -125,7 +125,8 @@ async def photo_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
             "API خبر: https://example.com/api/news یا api:https://example.com/api/news\n"
             "آب‌وهوا: data:weather\n"
             "ارز و طلا: data:market\nدلار: data:usd | ارز: data:rates | طلا: data:gold\n\n"
-            "برای خواندن کانال‌های عمومی، حساب MTProto روی سرور باید یک‌بار وارد شده باشد."
+            "برای خواندن کانال‌های عمومی، حساب MTProto روی سرور باید یک‌بار وارد شده باشد.",
+            reply_markup=get_setup_menu(),
         )
     else:
         context.user_data.pop("state", None)
@@ -186,7 +187,7 @@ async def handle_photo_mode(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if enabled:
             context.user_data["state"] = "photo_create"
             await query.answer("ارسال عکس فعال شد.")
-            await query.edit_message_text("🖼️ تصویر مربوط به این بخش را به‌صورت Photo ارسال کنید:")
+            await query.edit_message_text("🖼️ تصویر مربوط به این بخش را به‌صورت Photo ارسال کنید:", reply_markup=get_setup_menu())
         else:
             context.user_data["state"] = "source_create"
             await query.answer("انتشار بدون عکس فعال شد.")
@@ -196,7 +197,8 @@ async def handle_photo_mode(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 "کانال عمومی: @channel یا https://t.me/channel\n"
                 "چند کانال: telegram:@channel1,@channel2\n"
                 "API خبر: api:https://example.com/api/news\n"
-                "داده ساختاریافته: data:weather، data:market، data:usd، data:rates یا data:gold"
+                "داده ساختاریافته: data:weather، data:market، data:usd، data:rates یا data:gold",
+                reply_markup=get_setup_menu(),
             )
         return
 

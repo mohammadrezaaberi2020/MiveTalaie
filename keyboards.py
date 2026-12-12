@@ -28,6 +28,13 @@ def get_post_view_menu():
     ])
 
 
+def get_setup_menu():
+    """دکمهٔ ثابت خروج از مراحل ایجاد تنظیمات."""
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data="back_to_main")],
+    ])
+
+
 def get_edit_submenu(menu_key=None):
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("📝 قالب", callback_data="edit_template")],
@@ -37,7 +44,7 @@ def get_edit_submenu(menu_key=None):
         [InlineKeyboardButton("📷 ارسال عکس در پست", callback_data="edit_photo_mode")],
         [InlineKeyboardButton("🔗 منبع", callback_data="edit_source")],
         *([[InlineKeyboardButton("🔌 مدیریت API", callback_data="api_menu_manage")]]
-          if menu_key in {"rates_gold", "crypto_prices"} else []),
+          if menu_key in {"rates_gold", "crypto_prices", "weather_status"} else []),
         [InlineKeyboardButton("🔙 بازگشت به نمایش قالب", callback_data="back_to_post_view")],
     ])
 
@@ -59,11 +66,13 @@ def get_filter_view_menu():
     ])
 
 
-def get_time_selector():
+def get_time_selector(creating=False):
     rows = []
     for index in range(0, len(TIME_OPTIONS), 2):
         pair = TIME_OPTIONS[index:index + 2]
         rows.append([InlineKeyboardButton(label, callback_data=f"time_{value}") for label, value in pair])
+    if creating:
+        rows.append([InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data="back_to_main")])
     return InlineKeyboardMarkup(rows)
 
 
@@ -84,6 +93,8 @@ def get_photo_mode_selector(current=True, creating=False):
         [InlineKeyboardButton(enabled, callback_data="photo_mode_enabled")],
         [InlineKeyboardButton(disabled, callback_data="photo_mode_disabled")],
     ]
-    if not creating:
+    if creating:
+        rows.append([InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data="back_to_main")])
+    else:
         rows.append([InlineKeyboardButton("🔙 بازگشت", callback_data="back_to_post_view")])
     return InlineKeyboardMarkup(rows)

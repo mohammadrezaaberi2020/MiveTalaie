@@ -13,6 +13,7 @@ NAMES = {"weather": "آب‌وهوا", "rates": "مجموعه نرخ‌ها", "u
 CATEGORY_LABELS = {
     "rates_gold": "ارز و طلا",
     "crypto_prices": "رمزارزها",
+    "weather_status": "وضعیت آب‌وهوا",
 }
 
 def _mask(value):
@@ -44,7 +45,7 @@ async def open_menu(update, context):
     await q.answer()
     await q.edit_message_text(
         "🔌 <b>مدیریت APIها</b>\n\n"
-        "برای منوی ارز و طلا یا رمزارزها، پروفایل API مربوط را انتخاب یا ثبت کن.",
+        "برای منوی نرخ ارز و طلا، رمزارزها یا وضعیت آب‌وهوا، پروفایل API مربوط را انتخاب یا ثبت کن.",
         reply_markup=InlineKeyboardMarkup(rows), parse_mode="HTML")
 
 async def view(update, context, name):
@@ -159,7 +160,13 @@ async def add_profile(update, context):
         await q.answer("ابتدا دسته را انتخاب کن.", show_alert=True)
         return
     context.user_data["api_profile_state"] = "name"
-    await q.answer()
+    # پاسخ به callback فقط برای بستن حالت انتظار تلگرام است؛ timeout آن
+    # نباید مانع ادامه جریان ساخت پروفایل شود.
+    from telegram.error import TimedOut
+    try:
+        await q.answer()
+    except TimedOut:
+        pass
     await q.edit_message_text("نام نمایشی API را ارسال کن:")
 
 async def select_profile(update, context, profile_id):
@@ -249,7 +256,12 @@ async def profile_text(update, context):
         for k in ("api_profile_state", "api_profile_name", "api_profile_connection",
                   "api_profile_sample", "api_profile_edit_id"):
             context.user_data.pop(k, None)
-        await update.message.reply_text(f"✅ API ذخیره شد. شناسه: {profile_id}\nاکنون از مدیریت API آن را انتخاب کن.")
+        await update.message.reply_text(
+            f"✅ API ذخیره شد. شناسه: {profile_id}\nاکنون از مدیریت API آن را انتخاب کن.",
+            reply_markup=InlineKeyboardMarkup([
+                [InlineKeyboardButton("↩️ بازگشت به تنظیمات منو", callback_data="back_to_post_view")]
+            ])
+        )
     return True
 
 async def test_profile(update, context, profile_id):

@@ -212,7 +212,7 @@ async def get_all_post_configs():
             return [dict(row) for row in await cursor.fetchall()]
 
 
-API_CATEGORIES = {"rates_gold", "crypto_prices"}
+API_CATEGORIES = {"rates_gold", "crypto_prices", "weather_status"}
 
 async def list_api_profiles(category=None):
     async with aiosqlite.connect(DB_PATH) as db:
