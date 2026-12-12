@@ -16,13 +16,18 @@ BASE_URL = "https://api.arzdigital.com/v1"
 TARGETS = [
     ("usd", "دلار آمریکا", "fiat", ("united-states-dollar",), ("usd", "united states dollar", "دلار آمریکا")),
     ("eur", "یورو", "fiat", ("euro",), ("eur", "euro", "یورو")),
+    ("usdt", "تتر", "coin", ("tether", "tether-usdt"), ("usdt", "tether", "تتر")),
     ("gbp", "پوند انگلیس", "fiat", ("pound-sterling",), ("gbp", "pound sterling", "پوند انگلیس")),
+    ("aed", "درهم امارات", "fiat", ("united-arab-emirates-dirham", "uae-dirham"), ("aed", "united arab emirates dirham", "درهم امارات", "درهم امارات متحده عربی")),
+    ("cny", "یوان چین", "fiat", ("chinese-yuan", "yuan-renminbi"), ("cny", "chinese yuan", "yuan renminbi", "یوان چین", "یوآن چین")),
+    ("try_", "لیر ترکیه", "fiat", ("turkish-lira",), ("try", "turkish lira", "لیر ترکیه")),
+    ("kwd", "دینار کویت", "fiat", ("kuwaiti-dinar",), ("kwd", "kuwaiti dinar", "دینار کویت")),
     ("gold18", "طلای ۱۸ عیار", "commodity", ("gold-gerami-18",), ("gold-gerami-18", "18k", "18 karat", "طلای ۱۸ عیار", "طلای ۱۸")),
-    ("gold_ounce", "انس جهانی طلا", "commodity", ("gold-ounce",), ("gold-ounce", "gold ounce", "اونس جهانی", "انس جهانی")),
     ("emami", "سکه امامی", "commodity", ("emami-gold",), ("emami-gold", "emami", "سکه امامی")),
-    ("full_bahar", "سکه تمام بهار آزادی", "commodity", ("azadi-gold-full",), ("azadi-gold-full", "سکه تمام بهار آزادی", "تمام بهار آزادی")),
-    ("half_coin", "نیم سکه", "commodity", ("azadi-gold-half",), ("azadi-gold-half", "نیم سکه", "نیم‌سکه")),
-    ("quarter_coin", "ربع سکه", "commodity", ("azadi-gold-quarter",), ("azadi-gold-quarter", "ربع سکه")),
+    ("full_bahar", "سکه بهار آزادی", "commodity", ("azadi-gold-full",), ("azadi-gold-full", "سکه تمام بهار آزادی", "تمام بهار آزادی", "سکه بهار آزادی")),
+    ("half_coin", "نیم‌سکه", "commodity", ("azadi-gold-half",), ("azadi-gold-half", "نیم سکه", "نیم‌سکه")),
+    ("quarter_coin", "ربع‌سکه", "commodity", ("azadi-gold-quarter",), ("azadi-gold-quarter", "ربع سکه", "ربع‌سکه")),
+    ("gram_coin", "سکه گرمی", "commodity", ("azadi-gold-gram", "gold-gram-coin"), ("azadi-gold-gram", "gold gram coin", "gram coin", "سکه گرمی")),
 ]
 
 def _require_key():
@@ -77,15 +82,17 @@ async def _list_assets(session, asset_type):
     return rows
 
 async def _resolve_market_assets(session):
-    fiat, commodity = await asyncio.gather(
+    fiat, commodity, coins = await asyncio.gather(
         _list_assets(session, "fiat"),
         _list_assets(session, "commodity"),
+        _list_assets(session, "coin"),
     )
     resolved = {}
     missing = []
     for target in TARGETS:
         asset_type = target[2]
-        asset = _find_target(fiat if asset_type == "fiat" else commodity, target)
+        catalog = {"fiat": fiat, "commodity": commodity, "coin": coins}[asset_type]
+        asset = _find_target(catalog, target)
         if asset:
             resolved[target[0]] = asset
         else:
@@ -126,35 +133,15 @@ def _fmt(value):
 async def _build_uncached(menu_key):
     timeout = aiohttp.ClientTimeout(total=API_TIMEOUT_SECONDS, connect=8, sock_read=12)
     async with aiohttp.ClientSession(timeout=timeout, headers={"User-Agent": "MiveTalaeiBot/1.0"}) as session:
+        value = f"{_fmt(item.get('price_irt'))} تومان"
         if menu_key == "rates_gold":
-            resolved = await _resolve_market_assets(session)
-            keys = [key for key, *_ in TARGETS]
-            assets = [resolved[key] for key in keys]
-            labels = {resolved[key]["slug"]: next(label for item_key, label, *_ in TARGETS if item_key == key) for key in keys}
-        elif menu_key == "crypto_prices":
-            assets = await _crypto_assets(session)
-            labels = {item["slug"]: item.get("display_name") or item.get("name") or item.get("symbol") or item["slug"] for item in assets}
+            target_key = next((key for key, *_ in TARGETS if resolved.get(key, {}).get("slug") == slug), None)
+            if target_key:
+                template_values[target_key] = value
         else:
-            raise ValueError("منوی ArzDigital معتبر نیست.")
-        prices = await _prices(session, assets)
-
-    lines = []
-    for asset in assets:
-        slug = asset["slug"]
-        item = prices.get(slug)
-        if not isinstance(item, dict):
-            lines.append(f"• {labels.get(slug, slug)}: قیمت در پاسخ سرویس موجود نبود")
-            continue
-        label = labels.get(slug) or item.get("display_name") or item.get("name") or slug
-        if menu_key == "rates_gold":
-            if labels.get(slug) == "انس جهانی طلا":
-                value = f"{_fmt(item.get('price'))} دلار"
-            else:
-                value = f"{_fmt(item.get('price_irt'))} تومان"
-        else:
-            value = f"{_fmt(item.get('price_irt'))} تومان"
-            if item.get("price") is not None:
-                value += f" | {_fmt(item.get('price'))} دلار"
+            symbol = str(asset.get("symbol") or "").strip().lower()
+            if symbol and symbol.isascii() and symbol.replace("_", "").isalnum():
+                template_values[symbol] = value
         change = item.get("change_irt_24h")
         if change is not None:
             value += f" | تغییر ۲۴ساعته: {float(change):+.2f}٪"
@@ -162,12 +149,16 @@ async def _build_uncached(menu_key):
 
     title = "آخرین نرخ ارز و طلا" if menu_key == "rates_gold" else "قیمت رمزارزها"
     body = title + "\n" + "\n".join(lines)
+    if menu_key == "crypto_prices":
+        template_values["crypto_list"] = "\n".join(lines)
     stamp = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    template_values["rates_updated_at"] = stamp
     item_id = hashlib.sha256((menu_key + "|" + stamp + "|" + body).encode()).hexdigest()
     return [{
         "title": title, "body": body, "image_url": "", "image_bytes": None,
         "source_key": "provider:arzdigital:" + menu_key, "source_item_id": item_id,
         "source_type": "data_api", "source_date": stamp, "skip_ai": True,
+        **template_values,
     }]
 
 
