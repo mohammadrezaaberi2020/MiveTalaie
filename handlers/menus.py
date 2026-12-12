@@ -73,13 +73,16 @@ async def open_menu_item(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data["state"] = "template_create"
     context.user_data["pending_config"] = {}
     name = html.escape(menu_display_name(menu_key))
+    default_template = "📰 {title}\n\n{body}"
+    if menu_key == "agri_news":
+        default_template += "\n\n#اخبار_کشاورزی\n#کشاورزی_مدیا"
     await query.edit_message_text(
         f"🆕 <b>ایجاد تنظیمات {name}</b>\n\n"
-        "📝 لطفاً متن قالب پست را ارسال کنید.\n\n"
+        "📝 لطفاً قالب اختصاصی همین منو را ارسال کنید.\n\n"
         "قالب پیشنهادی (قابل ویرایش):\n"
-        "📰 {title}\n\n{body}\n\n"
-        "#اخبار_کشاورزی\n#کشاورزی_مدیا\n\n"
-        "عنوان به‌صورت خودکار Bold می‌شود؛ تمام لینک‌ها و شناسه‌های منابع حذف می‌شوند و فقط امضای کانال شما در انتها می‌آید.\n\n"
+        f"<pre>{html.escape(default_template)}</pre>\n\n"
+        "این قالب فقط برای همین منو ذخیره می‌شود؛ قالب منوهای دیگر تغییر نمی‌کند.\n"
+        "عنوان به‌صورت خودکار Bold می‌شود.\n"
         "منبع را بعداً می‌توانید از نوع کانال، API خبر، آب‌وهوا (data:weather) یا بازار (data:market) تنظیم کنید.",
         parse_mode="HTML",
     )
