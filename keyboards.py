@@ -22,10 +22,24 @@ def get_quick_post_menu():
     return InlineKeyboardMarkup(buttons)
 
 
-def get_post_view_menu():
+def get_post_view_menu(menu_key):
     return InlineKeyboardMarkup([
         [InlineKeyboardButton("✏️ ویرایش", callback_data="edit_post")],
+        [InlineKeyboardButton("🟠 ایتا", callback_data=f"ms:open:eitaa:{menu_key}")],
+        [InlineKeyboardButton("🔵 روبیکا", callback_data=f"ms:open:rubika:{menu_key}")],
+        [InlineKeyboardButton("🟢 بله", callback_data=f"ms:open:bale:{menu_key}")],
         [InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data="back_to_main")],
+    ])
+
+
+def get_messenger_settings_menu(provider, menu_key, enabled):
+    labels = {"eitaa": "ایتا", "rubika": "روبیکا", "bale": "بله"}
+    title = labels[provider]
+    toggle_text = f"🚫 غیرفعال‌سازی ارسال به {title}" if enabled else f"✅ فعال‌سازی ارسال به {title}"
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton(toggle_text, callback_data=f"ms:toggle:{provider}:{menu_key}")],
+        [InlineKeyboardButton("⚡ تست سریع", callback_data=f"ms:test:{provider}:{menu_key}")],
+        [InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data=f"ms:back:{menu_key}")],
     ])
 
 
