@@ -276,6 +276,10 @@ def render_template(template: str, content: dict, hashtags: str = "") -> str:
         if not re.search(r"<(b|strong)>\s*\{title\}\s*</\1>", template, flags=re.IGNORECASE):
             template = template.replace("{title}", "<b>{title}</b>")
 
+    # متغیر اختیاریِ ناموجود نباید کل پست زمان‌بندی‌شده را متوقف کند.
+    for placeholder in re.findall(r"(?<!\{)\{([A-Za-z_][A-Za-z0-9_]{0,40})\}(?!\})", template):
+        values.setdefault(placeholder, "")
+
     try:
         rendered = template.format(**values)
     except (KeyError, IndexError, ValueError):
