@@ -97,7 +97,7 @@ def format_config_view(config: dict, menu_key: str) -> str:
 async def show_config_view(target, config: dict, menu_key: str):
     await target.edit_message_text(
         format_config_view(config, menu_key),
-        reply_markup=get_post_view_menu(),
+        reply_markup=get_post_view_menu(menu_key),
         parse_mode="HTML",
         disable_web_page_preview=True,
     )
