@@ -5,7 +5,7 @@ from telegram import Update
 from telegram.ext import ContextTypes
 from config import MAIN_MENU_ITEMS
 from database import get_post_config, get_all_post_configs
-from keyboards import get_main_menu, get_post_view_menu, get_filter_menu, get_quick_post_menu
+from keyboards import get_main_menu, get_post_view_menu, get_filter_menu, get_quick_post_menu, get_setup_menu
 
 VALID_MENU_KEYS = {key for _, key in MAIN_MENU_ITEMS}
 
@@ -120,6 +120,7 @@ async def open_menu_item(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "این قالب فقط برای همین منو ذخیره می‌شود؛ قالب منوهای دیگر تغییر نمی‌کند.\n"
         "عنوان به‌صورت خودکار Bold می‌شود.\n"
         "منبع را بعداً می‌توانید از نوع کانال، API خبر، آب‌وهوا (data:weather) یا بازار (data:market) تنظیم کنید.",
+        reply_markup=get_setup_menu(),
         parse_mode="HTML",
     )
 
