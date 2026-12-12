@@ -6,7 +6,7 @@ from config import MAIN_MENU_ITEMS
 from keyboards import get_edit_submenu, get_time_selector, get_selection_mode_selector, get_photo_mode_selector
 from database import get_post_config
 from security import is_authenticated
-from handlers.menus import show_config_view
+from handlers.menus import show_config_view, menu_display_name
 
 VALID_MENU_KEYS = {key for _, key in MAIN_MENU_ITEMS}
 
@@ -32,8 +32,11 @@ async def start_edit_template(update: Update, context: ContextTypes.DEFAULT_TYPE
         await query.answer("ابتدا یک بخش خبری انتخاب کنید.", show_alert=True)
         return
     await query.answer()
+    context.user_data["template_edit_menu_key"] = context.user_data["current_menu"]
     context.user_data["state"] = "template_edit"
-    await query.edit_message_text("📝 متن قالب جدید را ارسال کنید:")
+    await query.edit_message_text(
+        f"📝 قالب جدید برای «{menu_display_name(context.user_data['current_menu'])}» را ارسال کنید:"
+    )
 
 
 async def start_edit_schedule(update: Update, context: ContextTypes.DEFAULT_TYPE):
