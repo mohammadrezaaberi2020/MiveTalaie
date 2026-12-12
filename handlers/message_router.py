@@ -43,6 +43,10 @@ async def text_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
     state = context.user_data.get("state")
     if not state:
         return
+    if str(state).startswith("channel_post_"):
+        from handlers import channel_posts
+        await channel_posts.handle_text_message(update, context)
+        return
 
     text = update.message.text.strip()
     menu_key = _active_menu_for_state(context, state)
@@ -97,6 +101,10 @@ async def photo_router(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized_user(update) or not is_authenticated(context):
         return
     state = context.user_data.get("state")
+    if str(state or "").startswith("channel_post_"):
+        from handlers import channel_posts
+        await channel_posts.handle_photo_message(update, context)
+        return
     if state not in ("photo_create", "photo_edit") or not update.message or not update.message.photo:
         return
     menu_key = context.user_data.get("current_menu")
