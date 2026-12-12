@@ -34,8 +34,12 @@ async def start_edit_template(update: Update, context: ContextTypes.DEFAULT_TYPE
     await query.answer()
     context.user_data["template_edit_menu_key"] = context.user_data["current_menu"]
     context.user_data["state"] = "template_edit"
+    menu_key = context.user_data["current_menu"]
+    help_text = template_help(menu_key)
     await query.edit_message_text(
-        f"📝 قالب جدید برای «{menu_display_name(context.user_data['current_menu'])}» را ارسال کنید:"
+        f"📝 قالب جدید برای «{menu_display_name(menu_key)}» را ارسال کنید:"
+        + (f"\\n\\n<b>راهنمای متغیرها</b>\\n{html.escape(help_text)}" if help_text else ""),
+        parse_mode="HTML",
     )
 
 
