@@ -219,7 +219,8 @@ async def publish_menu_once(menu_key: str, bot: Bot, target_provider: str | None
             await mark_source_item_processed(source_key, source_item_id)
         logger.info("خبر %s از %s در بخش %s برای مقصد %s ارسال شد.", source_item_id, source_key, menu_key, target_provider or "telegram")
         if target_provider:
-            return True, f"ارسال آزمایشی به {target_provider} موفق بود. شناسه خبر: {source_item_id}"
+            provider_titles = {"eitaa": "ایتا", "rubika": "روبیکا", "bale": "بله"}
+            return True, f"ارسال آزمایشی به {provider_titles.get(target_provider, target_provider)} موفق بود. شناسه خبر: {source_item_id}"
         return True, f"انتشار موفق بود. شناسه خبر: {source_item_id}"
     except Exception as exc:
         logger.exception("ارسال خبر در بخش %s ناموفق بود.", menu_key)
