@@ -5,6 +5,7 @@ from config import MAIN_MENU_ITEMS, FILTER_MENU_ITEM, TIME_OPTIONS
 def get_main_menu():
     buttons = [[InlineKeyboardButton(text, callback_data=f"menu_{key}")] for text, key in MAIN_MENU_ITEMS]
     buttons.extend([
+        [InlineKeyboardButton("📨 پست ارسالی کانال", callback_data="cp_open")],
         [InlineKeyboardButton("📅 مشاهده برنامه‌ریزی‌ها", callback_data="show_schedules")],
         [InlineKeyboardButton("⚡ پست سریع", callback_data="quick_post_menu")],
         [InlineKeyboardButton(FILTER_MENU_ITEM[0], callback_data=FILTER_MENU_ITEM[1])],
@@ -97,4 +98,52 @@ def get_photo_mode_selector(current=True, creating=False):
         rows.append([InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data="back_to_main")])
     else:
         rows.append([InlineKeyboardButton("🔙 بازگشت", callback_data="back_to_post_view")])
+    return InlineKeyboardMarkup(rows)
+
+
+
+# Scheduled channel-post keyboards
+def get_channel_posts_menu():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("📋 مشاهده پست‌ها", callback_data="cp_list")],
+        [InlineKeyboardButton("➕ ایجاد پست جدید", callback_data="cp_create")],
+        [InlineKeyboardButton("🔙 بازگشت به منوی اصلی", callback_data="cp_main")],
+    ])
+
+
+def get_channel_post_edit_menu(post_id, has_photo):
+    action = "cp_remove_photo" if has_photo else "cp_add_photo"
+    label = "🗑 حذف عکس" if has_photo else "🖼 افزودن عکس"
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton(label, callback_data=f"{action}_{post_id}")],
+        [InlineKeyboardButton("✏️ ویرایش پست", callback_data=f"cp_edit_content_{post_id}")],
+        [InlineKeyboardButton("🗓 ویرایش زمان‌بندی", callback_data=f"cp_edit_time_{post_id}")],
+        [InlineKeyboardButton("🗑 حذف پست", callback_data=f"cp_delete_{post_id}")],
+        [InlineKeyboardButton("🔙 بازگشت به پست‌های کانال", callback_data="cp_list")],
+    ])
+
+
+def get_channel_calendar(year, month):
+    import calendar
+    rows = [[
+        InlineKeyboardButton("‹", callback_data=f"cp_month_{year:04d}{month:02d}_-1"),
+        InlineKeyboardButton(f"{year:04d}/{month:02d}", callback_data="cp_noop"),
+        InlineKeyboardButton("›", callback_data=f"cp_month_{year:04d}{month:02d}_1"),
+    ], [InlineKeyboardButton(x, callback_data="cp_noop") for x in ("ش", "ی", "د", "س", "چ", "پ", "ج")]]
+    for week in calendar.Calendar(firstweekday=5).monthdayscalendar(year, month):
+        rows.append([InlineKeyboardButton(str(day) if day else "·",
+            callback_data=f"cp_day_{year:04d}{month:02d}{day:02d}" if day else "cp_noop") for day in week])
+    rows.append([InlineKeyboardButton("🔙 بازگشت", callback_data="cp_open")])
+    return InlineKeyboardMarkup(rows)
+
+
+def get_channel_hours():
+    rows = [[InlineKeyboardButton(f"{h:02d}", callback_data=f"cp_hour_{h:02d}") for h in range(i, i+4)] for i in range(0,24,4)]
+    rows.append([InlineKeyboardButton("🔙 بازگشت به تقویم", callback_data="cp_calendar_back")])
+    return InlineKeyboardMarkup(rows)
+
+
+def get_channel_minutes():
+    rows = [[InlineKeyboardButton(f"{m:02d}", callback_data=f"cp_minute_{m:02d}") for m in range(i,i+10)] for i in range(0,60,10)]
+    rows.append([InlineKeyboardButton("🔙 بازگشت به ساعت", callback_data="cp_hours_back")])
     return InlineKeyboardMarkup(rows)
